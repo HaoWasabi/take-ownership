@@ -5,13 +5,23 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!resp.ok) {
     let detail = `HTTP ${resp.status}`;
     try {
-      const json = await resp.json();
-      if (json.detail) detail = typeof json.detail === 'string' ? json.detail : JSON.stringify(json.detail);
-    } catch {}
+      const json = await resp.json() as { detail?: unknown };
+      if (json.detail) {
+        detail = typeof json.detail === 'string' ? json.detail : JSON.stringify(json.detail);
+      }
+    } catch {
+      // keep default detail
+    }
     throw new Error(detail);
   }
   if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
+}
+
+/** Returns a URL for a product image path (e.g. "images/macbook-air-m1.jpg"). */
+export function imageUrl(path: string | null): string | null {
+  if (!path) return null;
+  return '/' + path;
 }
 
 export type Category = 'laptop' | 'dien-thoai' | 'may-tinh-bang' | 'phu-kien';
@@ -75,7 +85,7 @@ export const api = {
       if (params?.category) qs.set('category', params.category);
       if (params?.grade) qs.set('grade', params.grade);
       if (params?.q) qs.set('q', params.q);
-      const query = qs.toString() ? `?${qs}` : '';
+      const query = qs.toString() ? `?${qs.toString()}` : '';
       return request<Product[]>(`/api/products${query}`);
     },
     get: (id: string) => request<Product>(`/api/products/${id}`),

@@ -10,7 +10,4 @@ export default defineConfig({
       '/images': 'http://localhost:8000',
     },
   },
-  test: {
-    environment: 'node',
-  },
 })

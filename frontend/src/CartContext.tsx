@@ -8,7 +8,8 @@ export interface CartItem {
 
 interface CartContextValue {
   items: CartItem[];
-  addToCart: (product: Product, qty: number) => void;
+  /** Add qty units of product to the cart. Quantity is capped at product.stock. */
+  addItem: (product: Product, qty: number) => void;
   updateQty: (productId: string, qty: number) => void;
   removeItem: (productId: string) => void;
   clearCart: () => void;
@@ -18,7 +19,7 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = 'to_cart';
+const STORAGE_KEY = 'take-ownership-cart';
 
 function loadCart(): CartItem[] {
   try {
@@ -41,15 +42,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     saveCart(items);
   }, [items]);
 
-  const addToCart = useCallback((product: Product, qty: number) => {
+  const addItem = useCallback((product: Product, qty: number) => {
     setItems(prev => {
       const idx = prev.findIndex(i => i.product.id === product.id);
       if (idx >= 0) {
+        const newQty = Math.min(prev[idx].quantity + qty, product.stock);
         const updated = [...prev];
-        updated[idx] = { ...updated[idx], quantity: updated[idx].quantity + qty };
+        updated[idx] = { ...updated[idx], quantity: newQty };
         return updated;
       }
-      return [...prev, { product, quantity: qty }];
+      const cappedQty = Math.min(qty, product.stock);
+      return [...prev, { product, quantity: cappedQty }];
     });
   }, []);
 
@@ -58,7 +61,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setItems(prev => prev.filter(i => i.product.id !== productId));
     } else {
       setItems(prev =>
-        prev.map(i => i.product.id === productId ? { ...i, quantity: qty } : i)
+        prev.map(i =>
+          i.product.id === productId
+            ? { ...i, quantity: Math.min(qty, i.product.stock) }
+            : i
+        )
       );
     }
   }, []);
@@ -73,7 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const subtotal = items.reduce((s, i) => s + i.product.price * i.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, addToCart, updateQty, removeItem, clearCart, totalItems, subtotal }}>
+    <CartContext.Provider value={{ items, addItem, updateQty, removeItem, clearCart, totalItems, subtotal }}>
       {children}
     </CartContext.Provider>
   );

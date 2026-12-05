@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api';
+import { api, imageUrl } from '../api';
 import type { Category, Grade, Product } from '../api';
-import { BatteryBar } from '../components/BatteryBar';
 import { GradeBadge } from '../components/GradeBadge';
 import { Money } from '../components/Money';
 
@@ -32,6 +31,7 @@ export function Home() {
 
   useEffect(() => {
     setLoading(true);
+    setError('');
     api.products
       .list({
         q: q || undefined,
@@ -39,7 +39,7 @@ export function Home() {
         grade: (grade as Grade) || undefined,
       })
       .then(setProducts)
-      .catch(e => setError(e.message))
+      .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, [q, category, grade]);
 
@@ -75,22 +75,51 @@ export function Home() {
         <div className="product-grid">
           {products.map(p => (
             <Link to={`/product/${p.id}`} key={p.id} className="product-card">
-              {p.image ? (
-                <img
-                  src={`/${p.image}`}
-                  alt={p.name}
-                  className="product-card__img"
-                />
-              ) : (
-                <div className="product-card__img-placeholder">📦</div>
-              )}
+              {/* Image with sold-out overlay */}
+              <div style={{ position: 'relative' }}>
+                {imageUrl(p.image) ? (
+                  <img
+                    src={imageUrl(p.image)!}
+                    alt={p.name}
+                    className="product-card__img"
+                  />
+                ) : (
+                  <div className="product-card__img-placeholder">📦</div>
+                )}
+                {p.stock === 0 && (
+                  <div style={{
+                    position: 'absolute', inset: 0,
+                    background: 'rgba(7,59,76,0.55)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <span style={{
+                      color: '#fff', fontWeight: 700, fontSize: '0.85rem',
+                      textTransform: 'uppercase', letterSpacing: '.08em',
+                      background: 'rgba(0,0,0,0.35)', padding: '4px 12px', borderRadius: 999,
+                    }}>Sold out</span>
+                  </div>
+                )}
+              </div>
+
               <div className="product-card__body">
                 <div className="product-card__meta">
                   <GradeBadge grade={p.grade as Grade} />
-                  {p.stock === 0 && <span className="sold-out-label">Sold out</span>}
                 </div>
                 <div className="product-card__name">{p.name}</div>
-                {p.battery !== null && <BatteryBar pct={p.battery} />}
+
+                {/* Battery as number + bar */}
+                {p.battery !== null && (
+                  <div className="battery-bar">
+                    <div className="battery-bar__track">
+                      <div
+                        className="battery-bar__fill"
+                        style={{ width: `${p.battery}%` }}
+                      />
+                    </div>
+                    <span className="battery-bar__pct">{p.battery}%</span>
+                  </div>
+                )}
+
                 <div className="product-card__price">
                   <Money value={p.price} />
                 </div>

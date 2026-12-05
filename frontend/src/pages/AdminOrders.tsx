@@ -3,7 +3,11 @@ import { api } from '../api';
 import type { Order } from '../api';
 import { Money } from '../components/Money';
 
-const STATUSES = ['New', 'Shipping', 'Completed', 'Cancelled'];
+const STATUSES = ['New', 'Shipping', 'Completed', 'Cancelled'] as const;
+
+function statusClass(status: string) {
+  return `status-badge status-${status.toLowerCase()}`;
+}
 
 export function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -12,7 +16,11 @@ export function AdminOrders() {
 
   function refresh() {
     setLoading(true);
-    api.orders.list().then(setOrders).catch(e => setError(e.message)).finally(() => setLoading(false));
+    api.orders
+      .list()
+      .then(setOrders)
+      .catch(e => setError(e.message))
+      .finally(() => setLoading(false));
   }
 
   useEffect(() => { refresh(); }, []);
@@ -30,9 +38,11 @@ export function AdminOrders() {
     <main>
       <div className="container">
         <h1 className="page-title">Orders</h1>
+
         {error && <p className="form-error">{error}</p>}
+
         {loading ? (
-          <p className="text-muted">Loading...</p>
+          <p className="text-muted">Loading…</p>
         ) : orders.length === 0 ? (
           <p className="text-muted">No orders yet.</p>
         ) : (
@@ -50,32 +60,36 @@ export function AdminOrders() {
               <tbody>
                 {orders.map(o => (
                   <tr key={o.id}>
-                    <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{o.order_code}</td>
+                    <td>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                        {o.order_code}
+                      </span>
+                    </td>
                     <td>
                       <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{o.customer_name}</div>
                       <div className="text-muted">{o.customer_phone}</div>
                     </td>
-                    <td style={{ fontFamily: 'var(--font-mono)' }}><Money value={o.total} /></td>
+                    <td style={{ fontFamily: 'var(--font-mono)' }}>
+                      <Money value={o.total} />
+                    </td>
                     <td>
+                      <span className={statusClass(o.status)} style={{ marginBottom: 6, display: 'inline-block' }}>
+                        {o.status}
+                      </span>
+                      <br />
                       <select
                         value={o.status}
                         onChange={e => handleStatus(o, e.target.value)}
-                        style={{
-                          fontFamily: 'var(--font-body)',
-                          fontSize: '0.82rem',
-                          padding: '4px 8px',
-                          borderRadius: 6,
-                          border: '1.5px solid var(--color-sea-mist)',
-                          background: 'var(--color-surface)',
-                          cursor: 'pointer',
-                        }}
+                        className="status-select"
                       >
                         {STATUSES.map(s => (
                           <option key={s} value={s}>{s}</option>
                         ))}
                       </select>
                     </td>
-                    <td className="text-muted">{new Date(o.created_at).toLocaleDateString('vi-VN')}</td>
+                    <td className="text-muted">
+                      {new Date(o.created_at).toLocaleDateString('vi-VN')}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -582,3 +582,110 @@ main {
 .mt-24 { margin-top: 24px; }
 .flex-row { display: flex; align-items: center; gap: 12px; }
 .spacer { flex: 1; }
+
+/* -------------------------------------------------------------------------
+   Modal
+   -------------------------------------------------------------------------*/
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 59, 76, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 24px;
+}
+
+.modal-box {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(7, 59, 76, 0.18);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1.5px solid var(--color-bg);
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-weight: 700;
+  font-size: 1rem;
+  flex: 1;
+}
+
+.modal-close {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* -------------------------------------------------------------------------
+   Admin thumbnail
+   -------------------------------------------------------------------------*/
+.admin-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  display: block;
+}
+
+.admin-thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--color-sea-mist);
+}
+
+/* -------------------------------------------------------------------------
+   Status badge (orders)
+   -------------------------------------------------------------------------*/
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.status-new        { background: #e0f0ff; color: #1060a0; }
+.status-shipping   { background: #fff3cd; color: #8a6200; }
+.status-completed  { background: #d4f7ee; color: #047a5b; }
+.status-cancelled  { background: #f5e0e0; color: #8a1a1a; }
+
+/* -------------------------------------------------------------------------
+   Status select (orders table)
+   -------------------------------------------------------------------------*/
+.status-select {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-sea-mist);
+  background: var(--color-surface);
+  color: var(--color-midnight);
+  cursor: pointer;
+  outline: none;
+}
+
+.status-select:focus {
+  border-color: var(--color-primary);
+}

@@ -9,7 +9,10 @@
     "postinstall": "uv sync",
     "dev": "concurrently -n backend,frontend -c cyan,magenta \"uv run uvicorn backend.app.main:app --reload --port 8000\" \"npm run dev --workspace=frontend\"",
     "seed": "uv run python backend/seed.py",
-    "test": "npm run test --workspace=frontend && uv run pytest backend/tests -v && npx playwright test"
+    "test:backend": "uv run pytest backend/tests -v",
+    "test:frontend": "npm run test --workspace=frontend",
+    "test:e2e": "npx playwright test",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e"
   },
   "devDependencies": {
     "concurrently": "^9.0.0",

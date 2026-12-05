@@ -64,6 +64,7 @@ export function Checkout() {
         <h1 className="page-title">Checkout</h1>
 
         <form
+          className="checkout-form"
           onSubmit={handleSubmit(onSubmit)}
           style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
         >
@@ -78,7 +79,7 @@ export function Checkout() {
               placeholder="Your full name"
             />
             {errors.customer_name && (
-              <span className="form-error">{errors.customer_name.message}</span>
+              <span className="form-error field-error">{errors.customer_name.message}</span>
             )}
           </div>
 
@@ -96,7 +97,7 @@ export function Checkout() {
               placeholder="0901234567"
             />
             {errors.customer_phone && (
-              <span className="form-error">{errors.customer_phone.message}</span>
+              <span className="form-error field-error">{errors.customer_phone.message}</span>
             )}
           </div>
 
@@ -115,7 +116,7 @@ export function Checkout() {
               placeholder="name@example.com"
             />
             {errors.customer_email && (
-              <span className="form-error">{errors.customer_email.message}</span>
+              <span className="form-error field-error">{errors.customer_email.message}</span>
             )}
           </div>
 
@@ -130,7 +131,7 @@ export function Checkout() {
               placeholder="Delivery address"
             />
             {errors.customer_address && (
-              <span className="form-error">{errors.customer_address.message}</span>
+              <span className="form-error field-error">{errors.customer_address.message}</span>
             )}
           </div>
 

@@ -27,7 +27,7 @@ export function Confirmation() {
           <div style={{ fontSize: '2.5rem' }}>✓</div>
           <h1 style={{ fontSize: '1.4rem', fontWeight: 700 }}>Order placed</h1>
           <p className="text-muted">Your order code:</p>
-          <span className="order-code">{state.code}</span>
+          <span className="order-code confirmation-code">{state.code}</span>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.1rem', width: '100%', paddingTop: 8 }}>
             <span>Total</span>
             <Money value={state.total} />

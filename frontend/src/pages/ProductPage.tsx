@@ -92,7 +92,7 @@ export function ProductPage() {
             {/* Stock status */}
             <p className="text-muted">
               {soldOut
-                ? <span className="sold-out-label">Sold out</span>
+                ? <span className="sold-out-label sold-out-text">Sold out</span>
                 : `${product.stock} in stock`}
             </p>
 

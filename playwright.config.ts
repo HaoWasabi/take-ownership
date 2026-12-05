@@ -12,13 +12,13 @@ export default defineConfig({
     {
       command: 'uv run uvicorn backend.app.main:app --port 8000',
       url: 'http://localhost:8000/api/products',
-      reuseExistingServer: true,
+      reuseExistingServer: !process.env['CI'],
       timeout: 30_000,
     },
     {
       command: 'npm run dev --workspace=frontend',
       url: 'http://localhost:5173',
-      reuseExistingServer: true,
+      reuseExistingServer: !process.env['CI'],
       timeout: 30_000,
     },
   ],

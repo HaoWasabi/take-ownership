@@ -20,19 +20,44 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 const STORAGE_KEY = 'take-ownership-cart';
+// Old key from a previous session — clear it on startup so it never re-hydrates
+const LEGACY_STORAGE_KEY = 'to_cart';
+
+function isValidItem(x: unknown): x is CartItem {
+  if (!x || typeof x !== 'object') return false;
+  const item = x as Record<string, unknown>;
+  if (typeof item['quantity'] !== 'number' || item['quantity'] < 1) return false;
+  const p = item['product'];
+  if (!p || typeof p !== 'object') return false;
+  const product = p as Record<string, unknown>;
+  return (
+    typeof product['id'] === 'string' &&
+    typeof product['name'] === 'string' &&
+    typeof product['price'] === 'number' &&
+    typeof product['stock'] === 'number'
+  );
+}
 
 function loadCart(): CartItem[] {
+  // Clear any stale data stored under the old key
+  try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* ignore */ }
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw) as CartItem[];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    // Filter out any item that doesn't have a valid product shape
+    return parsed.filter(isValidItem);
   } catch {
     return [];
   }
 }
 
 function saveCart(items: CartItem[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch { /* quota exceeded — ignore */ }
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {

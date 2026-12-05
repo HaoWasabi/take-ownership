@@ -1,9 +1,11 @@
 node_modules/
-.venv/
+frontend/node_modules/
+frontend/dist/
 __pycache__/
-*.db
-*.sqlite
+*.pyc
+.venv/
+uv.lock
+backend/data/*.db
+*.egg-info/
 dist/
-test-results/
-playwright-report/
-.DS_Store
+.pytest_cache/

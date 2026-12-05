@@ -1,0 +1,20 @@
+[project]
+name = "take-ownership"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.115.5",
+    "sqlalchemy>=2.0",
+    "uvicorn[standard]",
+    "pydantic>=2",
+    "python-multipart",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

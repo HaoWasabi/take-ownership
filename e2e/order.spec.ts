@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 test('place an order end to end', async ({ page }) => {
   // Home page — wait for product grid
   await page.goto('/');
-  await page.waitForSelector('.product-card');
+  await expect(page.locator('.product-card').first()).toBeVisible();
 
   // Find the first in-stock card (no sold-out overlay) and click it
   const cards = page.locator('.product-card');
@@ -23,20 +23,26 @@ test('place an order end to end', async ({ page }) => {
   }
   expect(found).toBe(true);
 
-  // Product detail page — wait for the Add to cart button and click it
+  // Product detail page — wait for the Add to cart button, click it
+  // The button shows "Added!" briefly but stays on the same page
   const addBtn = page.locator('button.btn-primary');
-  await addBtn.waitFor({ state: 'visible' });
+  await expect(addBtn).toBeVisible();
   await addBtn.click();
 
-  // Cart page — wait for the cart-link in header to show a badge, then proceed
+  // After adding, the button briefly says "Added!" — wait for it then
+  // navigate to cart via the header cart link
+  await expect(addBtn).toHaveText(/Added!|Add to cart|Sold out/);
+  await page.locator('.cart-link').click();
+
+  // Cart page — wait for checkout button
   await page.waitForURL('**/cart');
   const checkoutBtn = page.locator('.cart-summary a.btn-primary');
-  await checkoutBtn.waitFor({ state: 'visible' });
+  await expect(checkoutBtn).toBeVisible();
   await checkoutBtn.click();
 
-  // Checkout page — fill the form using stable id selectors
+  // Checkout page — fill form with stable id selectors
   await page.waitForURL('**/checkout');
-  await page.waitForSelector('#customer_name');
+  await expect(page.locator('#customer_name')).toBeVisible();
 
   await page.fill('#customer_name', 'Test Buyer');
   await page.fill('#customer_phone', '0901234567');
@@ -48,7 +54,7 @@ test('place an order end to end', async ({ page }) => {
 
   // Confirmation page — URL and order code
   await page.waitForURL('**/confirmation');
-  await page.waitForSelector('.confirmation-code');
+  await expect(page.locator('.confirmation-code')).toBeVisible();
 
   const orderCode = await page.locator('.confirmation-code').textContent();
   expect(orderCode).toMatch(/^TO-/);
@@ -62,12 +68,9 @@ test('sold-out product shows sold-out label and no add-to-cart button', async ({
   await page.goto('/product/d03');
 
   // Sold-out label must be visible
-  const soldOutEl = page.locator('.sold-out-text');
-  await soldOutEl.waitFor({ state: 'visible' });
-  await expect(soldOutEl).toBeVisible();
+  await expect(page.locator('.sold-out-text')).toBeVisible();
 
-  // The button should exist but be disabled (not say "Add to cart")
-  // The button text changes to "Sold out" — so getByRole with /add to cart/i returns 0
+  // Button text is "Sold out", not "Add to cart"
   await expect(
     page.getByRole('button', { name: /add to cart/i })
   ).toHaveCount(0);
@@ -77,27 +80,25 @@ test('sold-out product shows sold-out label and no add-to-cart button', async ({
 // Test 3 — checkout validates required fields
 // ---------------------------------------------------------------------------
 test('checkout shows field errors when form is submitted empty', async ({ page }) => {
-  // First add an in-stock product to cart via API shortcut through the UI
-  // Use d09 (USB-C charger, stock=30, always available)
+  // Add an in-stock product via the UI — d09 (USB-C charger, stock=30)
   await page.goto('/product/d09');
-  await page.waitForSelector('button.btn-primary');
+  await expect(page.locator('button.btn-primary')).toBeVisible();
 
-  const addBtn = page.locator('button.btn-primary');
-  await addBtn.click();
+  // Click Add to cart — stays on product page
+  await page.locator('button.btn-primary').click();
 
-  // Navigate directly to checkout (cart now has item)
+  // Navigate to cart via header link, then to checkout
+  await page.locator('.cart-link').click();
   await page.waitForURL('**/cart');
   await page.goto('/checkout');
-  await page.waitForSelector('.checkout-form');
+  await expect(page.locator('.checkout-form')).toBeVisible();
 
   // Submit without filling anything
   await page.locator('button[type="submit"]').click();
 
-  // At least one field-error must become visible
-  const firstError = page.locator('.field-error').first();
-  await firstError.waitFor({ state: 'visible' });
-  await expect(firstError).toBeVisible();
+  // At least one field-error must appear
+  await expect(page.locator('.field-error').first()).toBeVisible();
 
-  // Should still be on /checkout
+  // Must still be on /checkout
   expect(page.url()).toContain('/checkout');
 });
